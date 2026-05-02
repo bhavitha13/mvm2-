@@ -81,6 +81,25 @@ def _try_evaluate_expression(problem_text: str) -> dict | None:
     """
     text = problem_text.strip()
 
+    # === PRE-FILTER: Reject non-mathematical text ===
+    # Skip if it looks like instructions, descriptions, or non-math content
+    if any(phrase in text.lower() for phrase in [
+        "identify the", "step 1", "step 2", "step 3", "##", 
+        "the first", "the second", "the following", "solve the",
+        "calculate the", "find the", "what is the",
+        "image", "figure", "diagram", "graph", "plot",
+        "show that", "prove that", "explain", "describe",
+    ]):
+        return None
+
+    # Skip if it's too long (likely descriptive text)
+    if len(text.split()) > 50:
+        return None
+
+    # Skip if it starts with markdown headers or lists
+    if text.startswith("#") or text.startswith("- ") or text.startswith("* "):
+        return None
+
     # === Strategy 1: Extract "solve for x: equation" ===
     solve_match = re.search(
         r"(?:solve\s+(?:for\s+)?(\w)\s*[:\-]?\s*)(.*)",

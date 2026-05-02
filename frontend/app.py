@@ -174,12 +174,13 @@ col_in, col_out = st.columns([1, 2])
 with col_in:
     st.markdown("#### Problem Input")
     problem_text = st.text_area(
-        "Enter a math problem:",
+        "Enter a math problem (optional if image provided):",
         height=140,
         placeholder="Solve for x: 3(x + 2) = 15\nFind d/dx of x^3 sin(x)\nIntegral of 1/(1+x^2) dx",
         label_visibility="collapsed",
     )
-    uploaded_file = st.file_uploader("Or upload an image:", type=["png", "jpg", "jpeg", "webp"])
+    uploaded_file = st.file_uploader("Upload an image (optional if text provided):", type=["png", "jpg", "jpeg", "webp"])
+    st.caption("💡 You can provide both text and image together for better context")
     solve_btn = st.button("Verify", type="primary", use_container_width=True)
 
 
@@ -207,7 +208,7 @@ def render_activity(ph, text, spinning=True):
 
 
 # ── Main solve ──────────────────────────────────────────────
-if solve_btn and (problem_text or uploaded_file):
+if solve_btn and (problem_text.strip() or uploaded_file):
     with col_out:
         st.markdown("#### Verification")
         stage_ph = st.empty()

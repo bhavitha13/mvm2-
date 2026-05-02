@@ -154,11 +154,21 @@ def _math_to_latex(text: str) -> str:
                   "\\alpha", "\\beta", "\\infty", "\\cdot", "\\times",
                   "\\left", "\\right", "^{", "_{"]
     math_chars = ["=", "+", "/", "^", "_", "<", ">"]
-    is_math = (
-        any(cmd in s for cmd in latex_cmds)
-        or (any(c in s for c in math_chars) and any(c.isdigit() or c.isalpha() for c in s))
-        or re.match(r"^-?\d+\.?\d*$", s)
-    )
+    
+    # Exclude text that looks like Markdown headers, plain English, or instructions
+    if (s.startswith("#") or 
+        s.startswith("Step ") or 
+        "Identify" in s or 
+        "the first" in s or 
+        "math problem" in s or
+        len(s.split()) > 20):  # Long text is likely not math
+        is_math = False
+    else:
+        is_math = (
+            any(cmd in s for cmd in latex_cmds)
+            or (any(c in s for c in math_chars) and any(c.isdigit() or c.isalpha() for c in s))
+            or re.match(r"^-?\d+\.?\d*$", s)
+        )
 
     if is_math:
         s = s.replace("*", "\\cdot ")
